@@ -1,0 +1,4 @@
+# Frontend cache/build files (future-proof)
+node_modules/
+dist/
+.cache/

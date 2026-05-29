@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+*.pyo
+
+# Virtual environments
+venv/
+.venv/
+
+# Runtime artifacts
+runtime_state.json
+logs/*.jsonl
+logs/*_summary.csv
+
+# Secrets
+config/tapo_credentials.txt
+*.env
+.env*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/

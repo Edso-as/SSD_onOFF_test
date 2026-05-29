@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tapo P110M Cycle Tester</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/web/styles.css" />
+  </head>
+  <body>
+    <div class="bg-orb orb-a"></div>
+    <div class="bg-orb orb-b"></div>
+
+    <main class="container">
+      <header class="hero">
+        <h1>Tapo P110M Cycle Tester</h1>
+        <p>硬體穩定性循環測試：上電 → 倒數 → 斷電 → 等待 → 上電</p>
+      </header>
+
+      <section class="grid">
+        <article class="card config-card">
+          <h2>測試設定</h2>
+          <div class="notice notice-warning">
+            <strong>local 模式限制：</strong>若執行本頁面的主機本身被 P110M 斷電，程式會一併中止，無法在同一輪自動繼續送出後續控制。
+          </div>
+          <div class="notice notice-info">
+            <strong>建議使用 remote：</strong>由第二台主機控制 P110M，可避免控制端被斷電，較容易完成連續多輪壓測。
+          </div>
+          <form id="testForm">
+            <label>模式
+              <select id="mode" name="mode">
+                <option value="remote">remote</option>
+                <option value="local">local</option>
+              </select>
+            </label>
+
+            <label>循環次數
+              <input id="cycle_count" name="cycle_count" type="number" value="5" min="1" max="500" />
+            </label>
+
+            <label>上電倒數秒數
+              <input id="on_duration_s" name="on_duration_s" type="number" value="180" min="1" max="86400" />
+            </label>
+
+            <label>斷電等待秒數
+              <input id="off_duration_s" name="off_duration_s" type="number" value="20" min="1" max="3600" />
+            </label>
+
+            <label>Tapo IP
+              <input id="tapo_ip" name="tapo_ip" type="text" placeholder="192.168.50.100" required />
+              <small class="field-hint">只需填 P110M IP，不是 DUT IP。</small>
+            </label>
+
+            <label>帳密檔路徑
+              <input id="credentials_file" name="credentials_file" type="text" value="config/tapo_credentials.txt" />
+              <small class="field-hint">帳號密碼從文字檔讀取，不在網頁顯示。</small>
+            </label>
+
+            <label class="switch-row">
+              <input id="verify_state" name="verify_state" type="checkbox" checked />
+              <span>驗證插座狀態切換</span>
+            </label>
+
+            <label>指令重試次數
+              <input id="command_retries" name="command_retries" type="number" value="3" min="1" max="10" />
+            </label>
+
+            <label>狀態確認超時秒數
+              <input id="command_timeout_s" name="command_timeout_s" type="number" value="10" min="1" max="60" />
+            </label>
+
+            <label>local 模式關機命令 (選填)
+              <input id="local_shutdown_cmd" name="local_shutdown_cmd" type="text" placeholder="shutdown /s /t 0" />
+            </label>
+
+            <label class="switch-row">
+              <input id="local_auto_startup" name="local_auto_startup" type="checkbox" checked />
+              <span>local: 自動註冊 Startup（重開機後可自動啟動）</span>
+            </label>
+
+            <label class="switch-row">
+              <input id="local_auto_resume" name="local_auto_resume" type="checkbox" checked />
+              <span>local: 自動續跑（依 runtime_state.json 恢復）</span>
+            </label>
+
+            <div class="button-row">
+              <button type="submit" class="btn btn-primary">開始測試</button>
+              <button type="button" id="stopBtn" class="btn btn-danger">停止</button>
+            </div>
+          </form>
+        </article>
+
+        <article class="card status-card">
+          <h2>即時狀態</h2>
+          <div class="progress-box">
+            <div class="progress-label" id="countdownText">倒數：-</div>
+            <div class="progress-track">
+              <div class="progress-fill" id="phaseProgressFill"></div>
+            </div>
+            <div class="progress-label" id="overallText">整體進度：0%</div>
+          </div>
+          <div class="status-grid" id="statusPanel"></div>
+        </article>
+      </section>
+
+      <section class="card log-card">
+        <div class="log-head">
+          <h2>事件記錄</h2>
+          <div class="button-row-inline">
+            <button type="button" id="exportBtn" class="btn btn-light">匯出最新報告</button>
+            <button type="button" id="refreshBtn" class="btn btn-light">重新整理</button>
+          </div>
+        </div>
+        <div class="log-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>時間</th>
+                <th>Cycle</th>
+                <th>Phase</th>
+                <th>Event</th>
+                <th>Off Count</th>
+                <th>Result</th>
+                <th>Detail</th>
+              </tr>
+            </thead>
+            <tbody id="logBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script src="/web/app.js"></script>
+  </body>
+</html>
